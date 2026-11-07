@@ -24,6 +24,11 @@ interface SiteSettings {
   venueGoogleMapsUrl: string | null;
   venueGoogleMapsEmbedUrl: string | null;
   venueWazeUrl: string | null;
+  ceremonyName: string | null;
+  ceremonyAddress: string | null;
+  ceremonyGoogleMapsUrl: string | null;
+  ceremonyGoogleMapsEmbedUrl: string | null;
+  ceremonyWazeUrl: string | null;
   pixKey: string | null;
   pixName: string | null;
   pixCity: string | null;
@@ -58,6 +63,11 @@ interface SettingsForm {
   venueGoogleMapsUrl: string;
   venueGoogleMapsEmbedUrl: string;
   venueWazeUrl: string;
+  ceremonyName: string;
+  ceremonyAddress: string;
+  ceremonyGoogleMapsUrl: string;
+  ceremonyGoogleMapsEmbedUrl: string;
+  ceremonyWazeUrl: string;
   pixKey: string;
   pixName: string;
   pixCity: string;
@@ -98,6 +108,11 @@ const EMPTY_FORM: SettingsForm = {
   venueGoogleMapsUrl: "",
   venueGoogleMapsEmbedUrl: "",
   venueWazeUrl: "",
+  ceremonyName: "",
+  ceremonyAddress: "",
+  ceremonyGoogleMapsUrl: "",
+  ceremonyGoogleMapsEmbedUrl: "",
+  ceremonyWazeUrl: "",
   pixKey: "",
   pixName: "",
   pixCity: "",
@@ -148,6 +163,11 @@ export default function AdminSettingsPage() {
         venueGoogleMapsUrl: settings.venueGoogleMapsUrl ?? "",
         venueGoogleMapsEmbedUrl: settings.venueGoogleMapsEmbedUrl ?? "",
         venueWazeUrl: settings.venueWazeUrl ?? "",
+        ceremonyName: settings.ceremonyName ?? "",
+        ceremonyAddress: settings.ceremonyAddress ?? "",
+        ceremonyGoogleMapsUrl: settings.ceremonyGoogleMapsUrl ?? "",
+        ceremonyGoogleMapsEmbedUrl: settings.ceremonyGoogleMapsEmbedUrl ?? "",
+        ceremonyWazeUrl: settings.ceremonyWazeUrl ?? "",
         pixKey: settings.pixKey ?? "",
         pixName: settings.pixName ?? "",
         pixCity: settings.pixCity ?? "",
@@ -204,6 +224,11 @@ export default function AdminSettingsPage() {
       venueGoogleMapsUrl: form.venueGoogleMapsUrl || null,
       venueGoogleMapsEmbedUrl: form.venueGoogleMapsEmbedUrl || null,
       venueWazeUrl: form.venueWazeUrl || null,
+      ceremonyName: form.ceremonyName || null,
+      ceremonyAddress: form.ceremonyAddress || null,
+      ceremonyGoogleMapsUrl: form.ceremonyGoogleMapsUrl || null,
+      ceremonyGoogleMapsEmbedUrl: form.ceremonyGoogleMapsEmbedUrl || null,
+      ceremonyWazeUrl: form.ceremonyWazeUrl || null,
       pixKey: form.pixKey || null,
       pixName: form.pixName || null,
       pixCity: form.pixCity || null,
@@ -318,6 +343,46 @@ export default function AdminSettingsPage() {
               type="url"
               value={form.venueWazeUrl}
               onChange={(e) => setField("venueWazeUrl", e.target.value)}
+              placeholder="https://waze.com/ul?..."
+            />
+          </div>
+        </Card>
+
+        <Card>
+          <h2 className="text-lg font-bold text-heading font-body mb-1">⛪ Ceremony</h2>
+          <p className="text-sm text-muted font-body mb-4">
+            Optional. When set, the site shows the ceremony and the party (Venue above) as two places.
+          </p>
+          <div className="space-y-4">
+            <Input
+              label="Ceremony name"
+              value={form.ceremonyName}
+              onChange={(e) => setField("ceremonyName", e.target.value)}
+            />
+            <Input
+              label="Ceremony address"
+              value={form.ceremonyAddress}
+              onChange={(e) => setField("ceremonyAddress", e.target.value)}
+            />
+            <Input
+              label="Google Maps URL"
+              type="url"
+              value={form.ceremonyGoogleMapsUrl}
+              onChange={(e) => setField("ceremonyGoogleMapsUrl", e.target.value)}
+              placeholder="https://maps.google.com/..."
+            />
+            <Input
+              label="Google Maps embed URL"
+              type="url"
+              value={form.ceremonyGoogleMapsEmbedUrl}
+              onChange={(e) => setField("ceremonyGoogleMapsEmbedUrl", e.target.value)}
+              placeholder="https://www.google.com/maps/embed?..."
+            />
+            <Input
+              label="Waze URL"
+              type="url"
+              value={form.ceremonyWazeUrl}
+              onChange={(e) => setField("ceremonyWazeUrl", e.target.value)}
               placeholder="https://waze.com/ul?..."
             />
           </div>

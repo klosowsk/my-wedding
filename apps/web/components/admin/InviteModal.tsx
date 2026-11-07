@@ -40,6 +40,7 @@ interface SettingsContext {
   coupleName2: string;
   eventDate: string;
   venueName: string;
+  ceremonyName?: string | null;
   globalInviteMessagePt: string | null;
   globalInviteMessageEn: string | null;
   globalInviteMessageEs: string | null;
@@ -191,7 +192,7 @@ function InviteModal({ guest, open, onClose, onSent }: InviteModalProps) {
     const link = `${baseUrl}/${guest.language}/i/${guest.token}`;
     const p1 = settings?.coupleName1 || "Partner 1";
     const p2 = settings?.coupleName2 || "Partner 2";
-    const venueName = settings?.venueName || "Wedding Venue";
+    const venueName = settings?.ceremonyName || settings?.venueName || "Wedding Venue";
     const familyName = guest.familyName;
     const eventDate = formatInviteDate(settings?.eventDate || "2026-12-31", guest.language);
 

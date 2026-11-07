@@ -79,7 +79,7 @@ export default async function HomePage({
         joiner={t("common.and")}
         dateParts={heroDateParts}
         timeLabel={t("hero.timeAt", { time: wedding.event.time })}
-        venue={wedding.event.venue.name}
+        venue={wedding.event.ceremony?.name ?? wedding.event.venue.name}
         cta={wedding.features.rsvpEnabled ? t("hero.cta") : undefined}
         couple={wedding.event.couple}
         rsvpHref={wedding.features.rsvpEnabled ? rsvpHref : undefined}
@@ -146,8 +146,23 @@ export default async function HomePage({
 
           {/* Venue Section */}
           <section id="mapa" className="py-14 md:py-20 scroll-mt-24">
+            {wedding.event.ceremony && (
+              <VenueSection
+                title={t("venue.title")}
+                label={t("venue.ceremony")}
+                venueName={wedding.event.ceremony.name}
+                address={wedding.event.ceremony.address}
+                googleMapsUrl={wedding.event.ceremony.googleMapsUrl}
+                googleMapsEmbedUrl={wedding.event.ceremony.googleMapsEmbedUrl}
+                wazeUrl={wedding.event.ceremony.wazeUrl}
+                directions={t("venue.directions")}
+                wazeLabel={t("venue.waze")}
+                className="mb-12 md:mb-16"
+              />
+            )}
             <VenueSection
-              title={t("venue.title")}
+              title={wedding.event.ceremony ? undefined : t("venue.title")}
+              label={wedding.event.ceremony ? t("venue.party") : undefined}
               venueName={wedding.event.venue.name}
               address={wedding.event.venue.address}
               googleMapsUrl={wedding.event.venue.googleMapsUrl}

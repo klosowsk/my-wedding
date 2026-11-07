@@ -11,6 +11,11 @@ const SITE_CONFIG_KEYS = {
   venueGoogleMapsUrl: "venue_google_maps_url",
   venueGoogleMapsEmbedUrl: "google_maps_embed_url",
   venueWazeUrl: "venue_waze_url",
+  ceremonyName: "ceremony_name",
+  ceremonyAddress: "ceremony_address",
+  ceremonyGoogleMapsUrl: "ceremony_google_maps_url",
+  ceremonyGoogleMapsEmbedUrl: "ceremony_google_maps_embed_url",
+  ceremonyWazeUrl: "ceremony_waze_url",
   contactPhone: "contact_phone",
   contactEmail: "contact_email",
   pixKey: "pix_key",
@@ -45,6 +50,11 @@ export interface SiteSettings {
   venueGoogleMapsUrl: string | null;
   venueGoogleMapsEmbedUrl: string | null;
   venueWazeUrl: string | null;
+  ceremonyName: string | null;
+  ceremonyAddress: string | null;
+  ceremonyGoogleMapsUrl: string | null;
+  ceremonyGoogleMapsEmbedUrl: string | null;
+  ceremonyWazeUrl: string | null;
   contactPhone: string | null;
   contactEmail: string | null;
   pixKey: string | null;
@@ -84,6 +94,11 @@ const DEFAULT_SETTINGS: SiteSettings = {
   venueGoogleMapsUrl: staticConfig.event.venue.googleMapsUrl,
   venueGoogleMapsEmbedUrl: staticConfig.event.venue.googleMapsEmbedUrl,
   venueWazeUrl: staticConfig.event.venue.wazeUrl,
+  ceremonyName: null,
+  ceremonyAddress: null,
+  ceremonyGoogleMapsUrl: null,
+  ceremonyGoogleMapsEmbedUrl: null,
+  ceremonyWazeUrl: null,
   contactPhone: staticConfig.event.contact.phone,
   contactEmail: staticConfig.event.contact.email,
   pixKey: null,
@@ -235,6 +250,31 @@ function toSiteSettings(rows: { key: string; value: string | null }[]): SiteSett
       SITE_CONFIG_KEYS.venueWazeUrl,
       DEFAULT_SETTINGS.venueWazeUrl
     ),
+    ceremonyName: readNullableString(
+      rowMap,
+      SITE_CONFIG_KEYS.ceremonyName,
+      DEFAULT_SETTINGS.ceremonyName
+    ),
+    ceremonyAddress: readNullableString(
+      rowMap,
+      SITE_CONFIG_KEYS.ceremonyAddress,
+      DEFAULT_SETTINGS.ceremonyAddress
+    ),
+    ceremonyGoogleMapsUrl: readNullableString(
+      rowMap,
+      SITE_CONFIG_KEYS.ceremonyGoogleMapsUrl,
+      DEFAULT_SETTINGS.ceremonyGoogleMapsUrl
+    ),
+    ceremonyGoogleMapsEmbedUrl: readNullableString(
+      rowMap,
+      SITE_CONFIG_KEYS.ceremonyGoogleMapsEmbedUrl,
+      DEFAULT_SETTINGS.ceremonyGoogleMapsEmbedUrl
+    ),
+    ceremonyWazeUrl: readNullableString(
+      rowMap,
+      SITE_CONFIG_KEYS.ceremonyWazeUrl,
+      DEFAULT_SETTINGS.ceremonyWazeUrl
+    ),
     contactPhone: readNullableString(
       rowMap,
       SITE_CONFIG_KEYS.contactPhone,
@@ -369,6 +409,21 @@ function toStoragePatch(
   if ("venueWazeUrl" in patch && patch.venueWazeUrl !== undefined) {
     entries[SITE_CONFIG_KEYS.venueWazeUrl] = normalizeNullableString(patch.venueWazeUrl);
   }
+  if ("ceremonyName" in patch && patch.ceremonyName !== undefined) {
+    entries[SITE_CONFIG_KEYS.ceremonyName] = normalizeNullableString(patch.ceremonyName);
+  }
+  if ("ceremonyAddress" in patch && patch.ceremonyAddress !== undefined) {
+    entries[SITE_CONFIG_KEYS.ceremonyAddress] = normalizeNullableString(patch.ceremonyAddress);
+  }
+  if ("ceremonyGoogleMapsUrl" in patch && patch.ceremonyGoogleMapsUrl !== undefined) {
+    entries[SITE_CONFIG_KEYS.ceremonyGoogleMapsUrl] = normalizeNullableString(patch.ceremonyGoogleMapsUrl);
+  }
+  if ("ceremonyGoogleMapsEmbedUrl" in patch && patch.ceremonyGoogleMapsEmbedUrl !== undefined) {
+    entries[SITE_CONFIG_KEYS.ceremonyGoogleMapsEmbedUrl] = normalizeNullableString(patch.ceremonyGoogleMapsEmbedUrl);
+  }
+  if ("ceremonyWazeUrl" in patch && patch.ceremonyWazeUrl !== undefined) {
+    entries[SITE_CONFIG_KEYS.ceremonyWazeUrl] = normalizeNullableString(patch.ceremonyWazeUrl);
+  }
   if ("contactPhone" in patch && patch.contactPhone !== undefined) {
     entries[SITE_CONFIG_KEYS.contactPhone] = normalizeNullableString(patch.contactPhone);
   }
@@ -491,6 +546,16 @@ export const siteConfigService = {
           googleMapsEmbedUrl: settings.venueGoogleMapsEmbedUrl,
           wazeUrl: settings.venueWazeUrl,
         },
+        ceremony:
+          settings.ceremonyName && settings.ceremonyAddress
+            ? {
+                name: settings.ceremonyName,
+                address: settings.ceremonyAddress,
+                googleMapsUrl: settings.ceremonyGoogleMapsUrl,
+                googleMapsEmbedUrl: settings.ceremonyGoogleMapsEmbedUrl,
+                wazeUrl: settings.ceremonyWazeUrl,
+              }
+            : null,
         contact: {
           phone: settings.contactPhone,
           email: settings.contactEmail,

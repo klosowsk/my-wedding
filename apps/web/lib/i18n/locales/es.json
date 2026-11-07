@@ -22,7 +22,9 @@
   "venue": {
     "title": "Lugar",
     "directions": "Google Maps",
-    "waze": "Waze"
+    "waze": "Waze",
+    "ceremony": "Ceremonia",
+    "party": "Fiesta"
   },
   "rsvp": {
     "title": "Confirmar Asistencia",

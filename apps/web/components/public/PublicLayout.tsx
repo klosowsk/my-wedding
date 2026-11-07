@@ -27,7 +27,7 @@ export default async function PublicLayout({
       <Footer
         couple={wedding.event.couple}
         eventDate={wedding.event.date}
-        venueName={wedding.event.venue.name}
+        venueName={wedding.event.ceremony?.name ?? wedding.event.venue.name}
         features={features}
       />
     </div>

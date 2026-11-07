@@ -2,7 +2,8 @@ import GoogleMap from "./GoogleMap";
 import SectionTitle from "./SectionTitle";
 
 interface VenueSectionProps {
-  title: string;
+  title?: string;
+  label?: string;
   venueName: string;
   address: string;
   googleMapsUrl: string | null;
@@ -15,6 +16,7 @@ interface VenueSectionProps {
 
 export default function VenueSection({
   title,
+  label,
   venueName,
   address,
   googleMapsUrl,
@@ -29,8 +31,19 @@ export default function VenueSection({
     <div className={className}>
       <div className="mx-auto max-w-[1024px] px-6 md:px-12 text-center">
         {/* Section heading */}
-        <SectionTitle className="mb-4">{title}</SectionTitle>
-        <div className="w-16 h-px bg-secondary mx-auto mb-5" />
+        {title && (
+          <>
+            <SectionTitle className="mb-4">{title}</SectionTitle>
+            <div className="w-16 h-px bg-secondary mx-auto mb-5" />
+          </>
+        )}
+
+        {/* Place label (e.g. Ceremony / Party) */}
+        {label && (
+          <p className="font-body text-xs md:text-sm uppercase tracking-[0.2em] text-accent mb-2">
+            {label}
+          </p>
+        )}
 
         {/* Venue name */}
         <p className="font-body font-semibold text-heading text-base md:text-lg mb-1">

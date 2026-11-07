@@ -51,7 +51,7 @@ async function getInviteContext(): Promise<InviteContext> {
 
     return {
       couple: [settings.coupleName1, settings.coupleName2],
-      venueName: settings.venueName,
+      venueName: settings.ceremonyName || settings.venueName,
       eventDate: settings.eventDate,
       globalInviteMessagePt: settings.globalInviteMessagePt,
       globalInviteMessageEn: settings.globalInviteMessageEn,
