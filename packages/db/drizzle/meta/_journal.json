@@ -43,6 +43,13 @@
       "when": 1775320500000,
       "tag": "0005_gift-quotes-mode",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1783872280842,
+      "tag": "0006_brave_darwin",
+      "breakpoints": true
     }
   ]
 }

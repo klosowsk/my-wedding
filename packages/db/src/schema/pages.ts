@@ -17,6 +17,13 @@ export const pages = pgTable("pages", {
   contentPt: text("content_pt"),
   contentEn: text("content_en"),
   contentEs: text("content_es"),
+  // Provenance flags: true when a locale field was authored/edited by a human,
+  // false when it was machine-translated from the PT source. Manual fields are
+  // never overwritten by auto-translation on later saves.
+  titleEnManual: boolean("title_en_manual").notNull().default(false),
+  titleEsManual: boolean("title_es_manual").notNull().default(false),
+  contentEnManual: boolean("content_en_manual").notNull().default(false),
+  contentEsManual: boolean("content_es_manual").notNull().default(false),
   icon: text("icon"),
   published: boolean("published").notNull().default(false),
   sortOrder: integer("sort_order").notNull().default(0),

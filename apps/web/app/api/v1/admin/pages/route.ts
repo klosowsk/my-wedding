@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/src/auth/session";
 import { pageRepository } from "@/src/repositories/page";
+import { pageService } from "@/src/services/page";
 import { createPageSchema } from "@marriage/shared/validators";
 
 export async function GET() {
@@ -45,7 +46,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const page = await pageRepository.create(parsed.data);
+    // Persist PT and auto-translate missing EN/ES from it.
+    const page = await pageService.create(parsed.data);
 
     return NextResponse.json(page, { status: 201 });
   } catch (error) {

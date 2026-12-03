@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/src/auth/session";
 import { pageRepository } from "@/src/repositories/page";
+import { pageService } from "@/src/services/page";
 import { updatePageSchema } from "@marriage/shared/validators";
 import { db, pages } from "@marriage/db";
 import { eq } from "drizzle-orm";
@@ -70,7 +71,8 @@ export async function PATCH(
       );
     }
 
-    const updated = await pageRepository.update(id, parsed.data);
+    // Re-translate auto EN/ES when the PT source changes; keep manual edits.
+    const updated = await pageService.update(id, parsed.data, existing);
 
     return NextResponse.json(updated);
   } catch (error) {
