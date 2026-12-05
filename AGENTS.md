@@ -185,9 +185,8 @@ For implementation details: `docs/UI_RULES.md`.
 # install
 bun install
 
-# env files
-cp apps/web/.env.example apps/web/.env
-cp packages/db/.env.example packages/db/.env
+# env: committed defaults in apps/web/.env.development and packages/db/.env.development;
+# your own values and keys in a .env.local next to them (git ignores it)
 
 # start postgres
 docker compose -f infrastructure/docker-compose.yml up -d

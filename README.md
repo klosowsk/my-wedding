@@ -15,9 +15,7 @@ Built for real weddings, open for everyone.
 ## Quick start
 
 ```bash
-bun install
-cp apps/web/.env.example apps/web/.env
-cp packages/db/.env.example packages/db/.env
+bun install                  # defaults: apps/web/.env.development, packages/db/.env.development; yours in .env.local
 docker compose -f infrastructure/docker-compose.yml up -d
 bun run db:migrate
 bun run db:seed
