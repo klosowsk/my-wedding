@@ -10,6 +10,9 @@ const connectionString =
 const client = postgres(connectionString, { max: 1 });
 const db = drizzle(client, { schema });
 
+/** A date some days from today, so the seeded wedding is always ahead and its RSVP open. */
+const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+
 async function seed() {
   console.log("Seeding database...");
 
@@ -230,7 +233,7 @@ async function seed() {
   const configData = [
     { key: "couple_name_1", value: "Partner 1" },
     { key: "couple_name_2", value: "Partner 2" },
-    { key: "event_date", value: "2026-12-31" },
+    { key: "event_date", value: inDays(90) },
     { key: "event_time", value: "16:00" },
     { key: "venue_name", value: "Wedding Venue" },
     { key: "venue_address", value: "123 Celebration Street, Your City" },
@@ -250,7 +253,7 @@ async function seed() {
     { key: "currency_locale", value: "pt-BR" },
     { key: "contact_phone", value: "+55 00 00000-0000" },
     { key: "contact_email", value: "wedding@example.com" },
-    { key: "rsvp_deadline", value: "2026-12-01" },
+    { key: "rsvp_deadline", value: inDays(60) },
     {
       key: "hero_subtitle_pt",
       value: "convidam você para celebrar, com amor, o início de sua história como um só",

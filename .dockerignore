@@ -10,3 +10,5 @@ coverage
 .env.*
 apps/web/.env
 packages/db/.env
+e2e
+.verify

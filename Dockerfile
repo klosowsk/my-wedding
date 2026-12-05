@@ -51,7 +51,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Dummy env vars for build-time (Next.js evaluates server code during build)
 ENV BETTER_AUTH_SECRET=build-placeholder
 ENV DATABASE_URL=postgres://placeholder:placeholder@localhost:5432/placeholder
-ENV NEXT_PUBLIC_APP_URL=https://julianaerodrigo.com
+ARG NEXT_PUBLIC_APP_URL=https://julianaerodrigo.com
+ENV NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
 
 WORKDIR /app/apps/web
 RUN bun run build

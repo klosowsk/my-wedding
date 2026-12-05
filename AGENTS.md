@@ -202,7 +202,19 @@ bun dev
 
 ---
 
-## 10) Implementation checklist for agents
+## 10) Trying and testing the whole site
+
+**Done means `bin/verify` passes**: it builds the production image from this checkout, starts a whole site with the seed's made-up families (needs
+only Docker, no keys) and runs `e2e/` (Playwright); screenshots, traces and logs in `.verify/`. A deploy waits for the tests tagged `@critical` (a
+family's answer reaching the couple, the admin closed to everyone else): keep those few. A bug found by hand gets a test there first; wait for
+what the page shows, never for a time.
+
+**To use it as a person would**: `bin/verify up` (it prints how to attach `playwright-cli` to the copy's browser, and how to get in), `bin/verify
+down`. Card payments, e-mail, SMS and automatic translation need keys and are off there.
+
+---
+
+## 11) Implementation checklist for agents
 
 Before opening PR-sized changes:
 
