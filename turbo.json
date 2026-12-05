@@ -3,6 +3,7 @@
   "tasks": {
     "dev": {
       "cache": false,
+      "passThroughEnv": ["*"],
       "persistent": true
     },
     "build": {
@@ -16,13 +17,16 @@
       "cache": false
     },
     "db:generate": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["*"]
     },
     "db:migrate": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["*"]
     },
     "db:seed": {
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["*"]
     }
   }
 }
