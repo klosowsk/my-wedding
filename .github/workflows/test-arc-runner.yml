@@ -17,10 +17,10 @@ jobs:
           CMD ["echo", "Hello from my-wedding ARC runner!"]
           EOF
 
-          docker build -f Dockerfile.arc-test -t registry.registry.svc.cluster.local:5000/my-wedding-arc-test:latest .
-          docker push registry.registry.svc.cluster.local:5000/my-wedding-arc-test:latest
+          docker build -f Dockerfile.arc-test -t ${{ vars.REGISTRY }}/my-wedding-arc-test:latest .
+          docker push ${{ vars.REGISTRY }}/my-wedding-arc-test:latest
 
       - name: Pull and run smoke test image
         run: |
-          docker pull registry.registry.svc.cluster.local:5000/my-wedding-arc-test:latest
-          docker run --rm registry.registry.svc.cluster.local:5000/my-wedding-arc-test:latest
+          docker pull ${{ vars.REGISTRY }}/my-wedding-arc-test:latest
+          docker run --rm ${{ vars.REGISTRY }}/my-wedding-arc-test:latest
