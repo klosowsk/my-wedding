@@ -73,3 +73,16 @@ services:
     image: alpine/socat
     network_mode: service:postgres
     command: tcp-listen:9223,fork,reuseaddr tcp-connect:127.0.0.1:9222
+
+# What the `verify` tool needs to know (it ignores everything above; Docker ignores this block).
+x-verify:
+  name: wedding
+  network: postgres
+  build: [seed, web]                # migrate runs the web image; the e2e image is added for the tests
+  start: [web]
+  open: http://localhost:3333
+  login: "couple: /admin/signin, register as admin@example.com with any password. Guests: /pt-BR/rsvp/silva-family-token-001"
+  logs: [seed, web]
+  suites:
+    e2e: { service: e2e, command: [npx, playwright, test], results: /e2e/results, args: true }
+  default: [e2e]
