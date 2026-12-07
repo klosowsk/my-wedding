@@ -1,4 +1,7 @@
 name: Deploy My Wedding
+# Builds the image, pushes it and bumps its tag in the GitOps repository, which rolls it out. Where is configuration:
+#   variables  DEPLOY_RUNNER (the runner set), REGISTRY (host[:port]), GITOPS_REPO (ssh URL), GITOPS_PATH (manifests' directory)
+#   secret     GITOPS_DEPLOY_KEY (write deploy key on GITOPS_REPO)
 
 on:
   workflow_dispatch:
@@ -22,7 +25,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    runs-on: my-wedding-arc-runner-set
+    runs-on: ${{ vars.DEPLOY_RUNNER }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -31,32 +34,30 @@ jobs:
         run: echo "TAG=${GITHUB_SHA::8}" >> "$GITHUB_ENV"
 
       - name: Build my-wedding image
-        run: |
-          docker build \
-            -t registry.registry.svc.cluster.local:5000/my-wedding:$TAG \
-            -t registry.registry.svc.cluster.local:5000/my-wedding:latest .
+        env:
+          REGISTRY: ${{ vars.REGISTRY }}
+        run: docker build -t "$REGISTRY/my-wedding:$TAG" -t "$REGISTRY/my-wedding:latest" .
 
       - name: Push images
-        run: docker push registry.registry.svc.cluster.local:5000/my-wedding --all-tags
-
-      - name: Update k8s manifests (GitOps)
         env:
-          K3S_HOMELAB_PAT: ${{ secrets.K3S_HOMELAB_PAT }}
+          REGISTRY: ${{ vars.REGISTRY }}
+        run: docker push "$REGISTRY/my-wedding" --all-tags
+
+      - name: Bump the image tag (GitOps)
+        env:
+          REGISTRY: ${{ vars.REGISTRY }}
+          GITOPS_REPO: ${{ vars.GITOPS_REPO }}
+          GITOPS_PATH: ${{ vars.GITOPS_PATH }}
+          DEPLOY_KEY: ${{ secrets.GITOPS_DEPLOY_KEY }}
         run: |
-          if [ -z "${K3S_HOMELAB_PAT}" ]; then
-            echo "K3S_HOMELAB_PAT is not set"
-            exit 1
-          fi
-
-          git clone --depth 1 https://x-access-token:${K3S_HOMELAB_PAT}@github.com/klosowsk/k3s-homelab.git /tmp/k3s-homelab
-          cd /tmp/k3s-homelab
-
-          REGISTRY="registry.registry.svc.cluster.local:5000"
-
-          sed -i "s|image: ${REGISTRY}/my-wedding:.*|image: ${REGISTRY}/my-wedding:${TAG}|g" argocd-apps/my-wedding/deployment.yaml
-
+          set -euo pipefail
+          install -m 600 /dev/null ~/.gitops-key && printf '%s\n' "$DEPLOY_KEY" > ~/.gitops-key
+          export GIT_SSH_COMMAND="ssh -i ~/.gitops-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone -q --depth 1 "$GITOPS_REPO" "$RUNNER_TEMP/gitops"
+          cd "$RUNNER_TEMP/gitops"
+          sed -i "s|image: $REGISTRY/my-wedding:.*|image: $REGISTRY/my-wedding:$TAG|" "$GITOPS_PATH/deployment.yaml"
+          if git diff --quiet; then echo "nothing to bump"; exit 0; fi
           git config user.name "my-wedding-ci"
           git config user.email "ci@julianaerodrigo.com"
-          git add argocd-apps/my-wedding/deployment.yaml
-          git diff --cached --quiet || git commit -m "deploy: my-wedding ${TAG}"
-          git push
+          git commit -qam "deploy: my-wedding $TAG"
+          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
