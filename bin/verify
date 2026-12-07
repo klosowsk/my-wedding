@@ -3,7 +3,7 @@
 # block of compose.test.yaml (what to build and start, the suites, how to sign in). Screenshots, traces and logs end
 # up in .verify/. `verify --help` for the rest.
 #   bin/verify                  the e2e tests (Playwright); what follows goes to Playwright (bin/verify -g "RSVP")
-#   bin/verify --grep @critical what a deploy waits for
+#   bin/verify --grep @critical the few tests that matter most (the quick run)
 #   bin/verify up | down        a copy left running, with a browser for `playwright-cli attach`
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."

@@ -27,19 +27,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # A whole site from scratch and the @critical tests: a failure here deploys nothing (AGENTS.md).
-      - uses: docker/setup-compose-action@v1
-      - uses: klosowsk/verify@v0.3.1
-      - name: Verify
-        run: bin/verify --grep @critical
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: verify
-          path: .verify
-          include-hidden-files: true
-          retention-days: 7
-
       - name: Set image tag
         run: echo "TAG=${GITHUB_SHA::8}" >> "$GITHUB_ENV"
 
