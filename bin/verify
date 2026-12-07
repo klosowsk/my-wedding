@@ -1,48 +1,11 @@
 #!/usr/bin/env bash
-# Does this checkout work? Builds the wedding site, starts a whole one from scratch (compose.test.yaml), tests it and removes
-# it. Needs only Docker: no accounts, no keys, no e-mail sent. Screenshots, traces and logs end up in .verify/.
-#   bin/verify                 what follows goes to Playwright (bin/verify -g "RSVP")
-# To use it yourself, as a person would (one per checkout, separate from the runs above):
-#   bin/verify up              builds and starts it, with a browser for `playwright-cli attach`; again after changing code
-#   bin/verify down            removes it
+# Builds, starts and tests a whole throwaway copy of this checkout with the `verify` tool, which reads the x-verify
+# block of compose.test.yaml (what to build and start, the suites, how to sign in). Screenshots, traces and logs end
+# up in .verify/. `verify --help` for the rest.
+#   bin/verify                  the e2e tests (Playwright); what follows goes to Playwright (bin/verify -g "RSVP")
+#   bin/verify --grep @critical the few tests that matter most (the quick run)
+#   bin/verify up | down        a copy left running, with a browser for `playwright-cli attach`
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-
-dc() { docker compose -f compose.test.yaml --profile tests "$@"; }
-name() { export COMPOSE_PROJECT_NAME=$1 VERIFY_IMAGE=$1 COMPOSE_PROGRESS=quiet; }
-clean() { dc down -v --remove-orphans --rmi local; docker image rm "$VERIFY_IMAGE"-{seed,web} >/dev/null 2>&1 || true; }
-
-case "${1:-}" in
-  up | down)
-    name "wedding-qa-$(pwd -P | cksum | cut -d' ' -f1)"
-    [ "$1" = down ] && { clean; exit; }
-    dc build seed web
-    dc up -d --wait --no-build web browser cdp
-    echo "browser  playwright-cli attach --cdp=http://$(dc port postgres 9223) && playwright-cli goto http://localhost:3333"
-    echo "couple   /admin/signin: register as admin@example.com with any password   guests: /pt-BR/rsvp/silva-family-token-001"
-    echo "logs     docker compose -p $COMPOSE_PROJECT_NAME logs web"
-    exit ;;
-esac
-
-name "wedding-verify-$$"
-out=.verify
-rm -rf "$out"; mkdir -p "$out"
-finish() {
-  local code=$?
-  dc logs --no-color seed web >"$out/services.log" 2>&1 || true
-  clean >/dev/null 2>&1 || true
-  [ "$code" = 0 ] && echo "✓ verified" || echo "✗ failed (exit $code): see $out/"
-  exit "$code"
-}
-trap finish EXIT
-
-echo "▶ building"
-dc build seed web e2e
-echo "▶ starting"
-dc up -d --wait --no-build web
-echo "▶ e2e"
-failed=0
-dc run -T --name "$COMPOSE_PROJECT_NAME-e2e" e2e npx playwright test "$@" || failed=1
-docker cp -q "$COMPOSE_PROJECT_NAME-e2e:/e2e/results/." "$out/" || true
-docker rm -f "$COMPOSE_PROJECT_NAME-e2e" >/dev/null 2>&1 || true
-exit "$failed"
+command -v verify >/dev/null || { echo "bin/verify needs the verify tool on the PATH" >&2; exit 2; }
+exec verify "$@"
