@@ -7,7 +7,10 @@
 #   docker tag my-wedding registry.registry.svc.cluster.local:5000/my-wedding:<sha>
 #   docker push registry.registry.svc.cluster.local:5000/my-wedding:<sha>
 
-FROM node:20 AS base
+# Node 24.15+ is required: older Node (20, 22) has a TransformStream race that logs
+# "controller[kState].transformAlgorithm is not a function" whenever a client drops a
+# streamed page (nodejs/node#62036). bin/check-transformstream-race.mjs guards it below.
+FROM node:24 AS base
 RUN apt-get update && apt-get install -y curl unzip python3 make g++ && rm -rf /var/lib/apt/lists/*
 
 # Install Bun
@@ -58,8 +61,11 @@ WORKDIR /app/apps/web
 RUN bun run build
 
 # ── Runner ────────────────────────────────────────────────────
-FROM node:20-slim AS runner
+FROM node:24-slim AS runner
 WORKDIR /app
+
+COPY bin/check-transformstream-race.mjs /tmp/check-transformstream-race.mjs
+RUN node /tmp/check-transformstream-race.mjs && rm /tmp/check-transformstream-race.mjs
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
